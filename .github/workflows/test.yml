@@ -1,0 +1,38 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      AHK_VERSION: "2.0.21"
+      AHK_SHA256: "7386f45be928f0825ffbe78811187636d72efcbd264e2fd406e7e045d681a626"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Install pinned AutoHotkey
+        shell: pwsh
+        run: |
+          $zip = "$env:RUNNER_TEMP\ahk.zip"
+          Invoke-WebRequest "https://github.com/AutoHotkey/AutoHotkey/releases/download/v$env:AHK_VERSION/AutoHotkey_$env:AHK_VERSION.zip" -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
+          if ($hash -ne $env:AHK_SHA256) { throw "Checksum mismatch: $hash" }
+          Expand-Archive $zip "$env:RUNNER_TEMP\ahk"
+          "BINDLOOM_AHK=$env:RUNNER_TEMP\ahk\AutoHotkey64.exe" >> $env:GITHUB_ENV
+
+      - run: uv sync --locked
+
+      # A missing interpreter would only skip the script tests, so check for it.
+      - name: Confirm AutoHotkey is found
+        run: uv run python -c "from bindloom.backends.ahk import discovery; assert discovery.find(), 'AutoHotkey not found'"
+
+      # Live input tests stay off: they need a real desktop and are opt-in.
+      - run: uv run pytest -ra

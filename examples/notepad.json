@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "notepad",
+      "name": "Notepad",
+      "target": { "exe": "notepad.exe" },
+      "bindings": [
+        {
+          "id": "toggle_shift",
+          "name": "Toggle capitals",
+          "trigger": { "key": "F10" },
+          "action": { "type": "toggle", "output": "LShift" }
+        }
+      ]
+    }
+  ]
+}

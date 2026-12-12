@@ -1,0 +1,28 @@
+[project]
+name = "bindloom"
+version = "0.1.0"
+description = "Configure keyboard and mouse automation without writing AutoHotkey scripts."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "pydantic>=2.7",
+    "PySide6-Essentials>=6.7",
+]
+
+[project.scripts]
+bindloom = "bindloom.__main__:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bindloom"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: sends real input to the desktop (opt in with BINDLOOM_LIVE=1)"]
